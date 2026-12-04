@@ -472,35 +472,35 @@ Adicione os prints abaixo em `docs/prints/` (a pasta já existe). Substitua os a
 
 ### Login — tema claro
 
-![Login no tema claro](docs/prints/login-claro.png)
+<img width="1920" height="966" alt="image" src="https://github.com/user-attachments/assets/be430e06-0e6e-41b0-a250-56255745a21c" />
 
 ### Login — tema escuro
 
-![Login no tema escuro](docs/prints/login-escuro.png)
+<img width="1920" height="967" alt="image" src="https://github.com/user-attachments/assets/94c95c31-f45c-43a0-9485-d71e46cd9a47" />
 
 ### Recuperação de senha
 
-![Recuperação de senha](docs/prints/recuperar-senha.png)
+<img width="1920" height="966" alt="image" src="https://github.com/user-attachments/assets/0d24ffe1-d4ff-472b-8c06-6be7bef0af15" />
 
 ### Recuperação enviada
 
-![Confirmação de envio](docs/prints/recuperacao-enviada.png)
+<img width="1920" height="963" alt="image" src="https://github.com/user-attachments/assets/d5205b83-204a-4a3e-84d2-fced1762c55f" />
 
 ### Redefinição de senha
 
-![Redefinição de senha](docs/prints/redefinir-senha.png)
+<img width="2627" height="969" alt="image" src="https://github.com/user-attachments/assets/07d0f427-75e3-4fa9-8dbb-e605c56b5ddc" />
 
 ### Criar conta
 
-![Criar conta](docs/prints/criar-conta.png)
+<img width="1920" height="965" alt="image" src="https://github.com/user-attachments/assets/4070449a-aca3-4eed-8aa0-4f9805a92c96" />
 
 ### Estado de erro
 
-![Estado de erro](docs/prints/erro.png)
+<img width="1920" height="966" alt="image" src="https://github.com/user-attachments/assets/c7a9ee8e-d58f-4982-944d-70d9dfa8e2c6" />
 
 ### Mobile
 
-![Layout mobile](docs/prints/mobile.png)
+<img width="734" height="845" alt="image" src="https://github.com/user-attachments/assets/fddc4105-9c2b-44ba-bbe8-f19b50576940" />
 
 ---
 

@@ -26,6 +26,7 @@ Esqueleto completo de autenticação para projetos do ecossistema **GLPI Analyti
 10. [Checklist de produção](#10-checklist-de-produção)
 11. [Solução de problemas](#11-solução-de-problemas)
 12. [Preview local](#12-preview-local)
+13. [Prints](#13-prints)
 
 ---
 
@@ -147,28 +148,13 @@ O arquivo `resources/css/core/variables.css` do pacote é **mínimo**. Não sobr
 - Avatar: `--avatar-*`.
 - Movimento: `--ease-spring`.
 
-No bloco `[data-theme="dark"]`, adicione apenas:
-
-```css
---avatar-stage: #242A34;
---avatar-stage-star: rgb(255 255 255 / 45%);
---avatar-ring: rgb(72 169 197 / 16%);
-```
+No bloco `[data-theme="dark"]`, adicione apenas `--avatar-stage`, `--avatar-stage-star` e `--avatar-ring` (os valores estão no arquivo do pacote).
 
 Se o projeto já tem esses tokens com outros valores, **mantenha os do projeto** e ajuste apenas o que faltar.
 
 ### Passo 3 — Registrar as rotas
 
-O arquivo `src/Routes/web.php` retorna um array no formato:
-
-```php
-return [
-    ['GET', '/login', [AuthController::class, 'showLogin'], [GuestMiddleware::class]],
-    // ...
-];
-```
-
-Registre essas rotas no Router do projeto. Se o projeto já tem `src/Routes/web.php`, **mescle** as entradas — não substitua o arquivo inteiro.
+O arquivo `src/Routes/web.php` retorna uma lista de rotas no formato `[método, caminho, [classe, ação], [middlewares]]`. Registre essas rotas no Router do projeto. Se o projeto já tem `src/Routes/web.php`, **mescle** as entradas — não substitua o arquivo inteiro.
 
 ### Passo 4 — Ajustar o front controller
 
@@ -176,22 +162,7 @@ O `public/index.php` do pacote é um stub. Se o projeto já tem um front control
 
 1. `vendor/autoload.php` é carregado.
 2. `src/bootstrap.php` é carregado (sessão, helpers, erros).
-3. As rotas de `src/Routes/web.php` são registradas e despachadas.
-
-Exemplo mínimo (adapte à API real do seu Router):
-
-```php
-$routes = require BASE_PATH . '/src/Routes/web.php';
-
-$router = new \App\Core\Router();
-foreach ($routes as [$method, $path, $handler, $middlewares]) {
-    $router->add($method, $path, $handler, $middlewares);
-}
-$router->dispatch(
-    $_SERVER['REQUEST_METHOD'] ?? 'GET',
-    parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/'
-);
-```
+3. As rotas de `src/Routes/web.php` são registradas e despachadas pelo Router do projeto.
 
 ### Passo 5 — Registrar os assets
 
@@ -202,29 +173,13 @@ resources/css/modules/auth.css
 resources/js/pages/auth.js
 ```
 
-No ponto de entrada do JavaScript, importe e inicialize:
+No ponto de entrada do JavaScript, importe e inicialize `initAuthPages()`. Se o pipeline apenas concatena arquivos (sem módulos ES), remova o `export` e chame `initAuthPages()` no fim do arquivo.
 
-```js
-import { initAuthPages } from './pages/auth.js';
-
-initAuthPages();
-```
-
-Se o pipeline apenas concatena arquivos (sem módulos ES), remova o `export` e chame `initAuthPages()` no fim do arquivo.
-
-As views já usam `Controller::asset()`:
-
-```php
-<link rel="stylesheet" href="<?= \App\Core\Controller::asset('assets/css/app.min.css') ?>">
-<link rel="stylesheet" href="<?= \App\Core\Controller::asset('assets/css/modules/auth.min.css') ?>">
-<script src="<?= \App\Core\Controller::asset('assets/js/pages/auth.min.js') ?>" defer></script>
-```
-
-Ajuste os caminhos se o seu build gera outro nome.
+As views já usam `Controller::asset()` para `app.min.css`, `modules/auth.min.css` e `pages/auth.min.js`. Ajuste os caminhos se o seu build gera outro nome.
 
 ### Passo 6 — Criar as tabelas e concluir os stubs
 
-1. Execute o SQL da seção [Banco de dados](#5-banco-de-dados).
+1. Crie as tabelas da seção [Banco de dados](#5-banco-de-dados).
 2. Implemente os `TODO` de `AuthController`, `PasswordResetController`, `RegisterController`, `User` e `PasswordResetToken` conforme a seção [Concluir os stubs](#6-concluir-os-stubs).
 3. Rode o lint e teste as quatro telas.
 
@@ -234,15 +189,7 @@ Ajuste os caminhos se o seu build gera outro nome.
 
 ### 4.1 Views e layout
 
-As views fazem includes explícitos:
-
-```php
-require BASE_PATH . '/src/Views/layouts/public_header.php';
-// ... conteúdo ...
-require BASE_PATH . '/src/Views/layouts/public_footer.php';
-```
-
-O `public_header.php` espera:
+As views fazem includes explícitos de `public_header.php` e `public_footer.php` usando `BASE_PATH`. O cabeçalho espera:
 
 | Variável | Tipo | Padrão |
 |---|---|---|
@@ -274,14 +221,7 @@ Se o Router já aplica CSRF, remova `CsrfMiddleware` das rotas para evitar valid
 
 - O servidor renderiza `data-theme` a partir de `session('theme')` (ou `light`).
 - O JS lê `localStorage.theme`, aplica e persiste no clique.
-- Para eliminar o flash entre render e JS, persista o tema na sessão do servidor:
-
-```php
-// TODO no controller de tema (ou no bootstrap)
-$_SESSION['theme'] = in_array($_POST['theme'] ?? '', ['light', 'dark'], true)
-    ? $_POST['theme']
-    : 'light';
-```
+- Para eliminar o flash entre render e JS, persista o tema na sessão do servidor: grave `$_SESSION['theme']` validando o valor em `['light', 'dark']`.
 
 O botão já atualiza `aria-pressed`, o rótulo e os ícones.
 
@@ -297,34 +237,30 @@ O botão já atualiza `aria-pressed`, o rótulo e os ícones.
 
 ## 5. Banco de dados
 
-SQL para MySQL 8 / MariaDB 10.2+:
+Duas tabelas são necessárias (MySQL 8 / MariaDB 10.2+):
 
-```sql
-CREATE TABLE users (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    name VARCHAR(120) NOT NULL,
-    email VARCHAR(190) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    role ENUM('ro', 'rw') NOT NULL DEFAULT 'ro',
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_users_email (email)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+**`users`**
 
-CREATE TABLE password_reset_tokens (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    user_id BIGINT UNSIGNED NOT NULL,
-    token_hash CHAR(64) NOT NULL,
-    expires_at DATETIME NOT NULL,
-    used_at DATETIME NULL DEFAULT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_prt_hash (token_hash),
-    KEY idx_prt_user (user_id),
-    CONSTRAINT fk_prt_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-```
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `id` | `BIGINT UNSIGNED` | PK, auto incremento |
+| `name` | `VARCHAR(120)` | Obrigatório |
+| `email` | `VARCHAR(190)` | Único (`uq_users_email`) |
+| `password_hash` | `VARCHAR(255)` | Argon2id |
+| `role` | `ENUM('ro','rw')` | Padrão `ro` |
+| `created_at` | `DATETIME` | `CURRENT_TIMESTAMP` |
+| `updated_at` | `DATETIME` | Nulo, `ON UPDATE CURRENT_TIMESTAMP` |
+
+**`password_reset_tokens`**
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `id` | `BIGINT UNSIGNED` | PK, auto incremento |
+| `user_id` | `BIGINT UNSIGNED` | FK para `users` (`ON DELETE CASCADE`) |
+| `token_hash` | `CHAR(64)` | SHA-256, único |
+| `expires_at` | `DATETIME` | Expiração |
+| `used_at` | `DATETIME` | Nulo até o uso |
+| `created_at` | `DATETIME` | `CURRENT_TIMESTAMP` |
 
 Notas:
 
@@ -341,324 +277,58 @@ Notas:
 
 ### 6.1 `User`
 
-```php
-public function findByEmail(string $email): ?array
-{
-    $stmt = $this->db->prepare(
-        'SELECT id, name, email, password_hash, role
-           FROM users
-          WHERE email = :email
-          LIMIT 1'
-    );
-    $stmt->execute(['email' => $email]);
-    $user = $stmt->fetch(\PDO::FETCH_ASSOC);
+- `findByEmail(string $email): ?array` — busca por e-mail e retorna `id`, `name`, `email`, `password_hash` e `role`, ou `null`.
+- `emailExists(string $email): bool` — verifica duplicidade antes do cadastro.
+- `create(array $data): int` — insere nome, e-mail, hash e `role` (padrão `ro`); retorna o ID.
+- `updatePassword(int $userId, string $passwordHash): void` — atualiza o hash e `updated_at`.
 
-    return $user ?: null;
-}
-
-public function emailExists(string $email): bool
-{
-    $stmt = $this->db->prepare('SELECT 1 FROM users WHERE email = :email LIMIT 1');
-    $stmt->execute(['email' => $email]);
-
-    return (bool) $stmt->fetchColumn();
-}
-
-public function create(array $data): int
-{
-    $stmt = $this->db->prepare(
-        'INSERT INTO users (name, email, password_hash, role, created_at)
-         VALUES (:name, :email, :hash, :role, NOW())'
-    );
-    $stmt->execute([
-        'name'  => $data['name'],
-        'email' => $data['email'],
-        'hash'  => $data['password_hash'],
-        'role'  => $data['role'] ?? 'ro',
-    ]);
-
-    return (int) $this->db->lastInsertId();
-}
-
-public function updatePassword(int $userId, string $passwordHash): void
-{
-    $stmt = $this->db->prepare(
-        'UPDATE users SET password_hash = :hash, updated_at = NOW() WHERE id = :id'
-    );
-    $stmt->execute(['hash' => $passwordHash, 'id' => $userId]);
-}
-```
-
-> Ajuste `$this->db` para o acesso PDO exposto pelo `App\Core\Repository` do seu projeto.
+> Ajuste o acesso ao PDO conforme o `App\Core\Repository` do seu projeto.
 
 ### 6.2 `PasswordResetToken`
 
-```php
-public function createForUser(int $userId, string $tokenHash, string $expiresAt): void
-{
-    $this->db->beginTransaction();
-
-    $delete = $this->db->prepare('DELETE FROM password_reset_tokens WHERE user_id = :user_id');
-    $delete->execute(['user_id' => $userId]);
-
-    $insert = $this->db->prepare(
-        'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at, created_at)
-         VALUES (:user_id, :hash, :expires_at, NOW())'
-    );
-    $insert->execute([
-        'user_id'    => $userId,
-        'hash'       => $tokenHash,
-        'expires_at' => $expiresAt,
-    ]);
-
-    $this->db->commit();
-}
-
-public function findValid(string $tokenHash): ?array
-{
-    $stmt = $this->db->prepare(
-        'SELECT id, user_id, expires_at
-           FROM password_reset_tokens
-          WHERE token_hash = :hash
-            AND used_at IS NULL
-            AND expires_at > NOW()
-          LIMIT 1'
-    );
-    $stmt->execute(['hash' => $tokenHash]);
-    $row = $stmt->fetch(\PDO::FETCH_ASSOC);
-
-    return $row ?: null;
-}
-
-public function consume(int $id): void
-{
-    $stmt = $this->db->prepare('UPDATE password_reset_tokens SET used_at = NOW() WHERE id = :id');
-    $stmt->execute(['id' => $id]);
-}
-
-public function deleteForUser(int $userId): void
-{
-    $stmt = $this->db->prepare('DELETE FROM password_reset_tokens WHERE user_id = :user_id');
-    $stmt->execute(['user_id' => $userId]);
-}
-```
+- `createForUser(int $userId, string $tokenHash, string $expiresAt): void` — apaga tokens antigos do usuário e insere o novo, dentro de uma transação.
+- `findValid(string $tokenHash): ?array` — retorna o token não usado e ainda não expirado.
+- `consume(int $id): void` — marca `used_at`.
+- `deleteForUser(int $userId): void` — remove os tokens do usuário.
 
 ### 6.3 `AuthController::login`
 
-```php
-public function login(): void
-{
-    $email = trim((string) sanitize_input($_POST['email'] ?? ''));
-    $password = (string) ($_POST['password'] ?? '');
-
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
-        $this->render('auth/login', [
-            'title'  => 'Acesso ao sistema',
-            'page'   => 'auth.login',
-            'errors' => ['auth' => 'E-mail ou senha inválidos.'],
-            'old'    => ['email' => $email],
-        ]);
-        return;
-    }
-
-    // TODO: aplicar rate limit (reuse o do core, se existir).
-
-    $users = new User();
-    $user = $users->findByEmail($email);
-
-    if ($user === null || !SecurityHelper::verifyPassword($password, $user['password_hash'])) {
-        flash('error', 'E-mail ou senha inválidos.');
-        redirect('/login');
-        return;
-    }
-
-    if (password_needs_rehash($user['password_hash'], PASSWORD_ARGON2ID, [
-        'memory_cost' => 65536,
-        'time_cost'   => 4,
-        'threads'     => 1,
-    ])) {
-        $users->updatePassword((int) $user['id'], SecurityHelper::hashPassword($password));
-    }
-
-    session_regenerate_id(true);
-    $_SESSION['user_id'] = (int) $user['id'];
-    $_SESSION['role'] = $user['role'] ?? 'ro';
-
-    flash('status', 'Bem-vindo(a)!');
-    redirect('/dashboard');
-}
-```
+1. Normalize o e-mail e valide o formato; senha vazia já retorna erro genérico.
+2. Aplique rate limit (reuse o do core, se existir).
+3. Busque o usuário e verifique a senha com `SecurityHelper::verifyPassword()`.
+4. Se necessário, regrave o hash com `SecurityHelper::hashPassword()`.
+5. Regenera a sessão com `session_regenerate_id(true)`.
+6. Grave `user_id` e `role` na sessão e redirecione para `/dashboard`.
 
 ### 6.4 `AuthController::logout`
 
-```php
-public function logout(): void
-{
-    $_SESSION = [];
-
-    if (ini_get('session.use_cookies')) {
-        $params = session_get_cookie_params();
-        setcookie(
-            session_name(),
-            '',
-            time() - 42000,
-            $params['path'],
-            $params['domain'],
-            $params['secure'],
-            $params['httponly']
-        );
-    }
-
-    session_destroy();
-    redirect('/login');
-}
-```
+Limpe `$_SESSION`, invalide o cookie de sessão e chame `session_destroy()`. Redirecione para `/login`.
 
 ### 6.5 `PasswordResetController::send`
 
 Resposta **sempre genérica** para não revelar se o e-mail existe.
 
-```php
-public function send(): void
-{
-    $email = trim((string) sanitize_input($_POST['email'] ?? ''));
-    $user = (new User())->findByEmail($email);
-
-    if ($user !== null) {
-        $token = SecurityHelper::generateToken(32);
-        $tokenHash = hash('sha256', $token);
-        $expiresAt = (new \DateTimeImmutable('+1 hour'))->format('Y-m-d H:i:s');
-
-        (new PasswordResetToken())->createForUser((int) $user['id'], $tokenHash, $expiresAt);
-
-        // Ajuste para o helper real do projeto (ex.: get_env_var('APP_URL')).
-        $baseUrl = rtrim((string) get_env_var('APP_URL'), '/');
-        $link = $baseUrl . '/redefinir-senha/' . rawurlencode($token);
-
-        Mailer::send(
-            $email,
-            'Redefinir senha',
-            '<p>Recebemos um pedido para redefinir sua senha.</p>'
-            . '<p><a href="' . e($link) . '">Criar nova senha</a></p>'
-            . '<p>O link expira em 1 hora. Se não foi você, ignore este e-mail.</p>',
-            true
-        );
-    }
-
-    $this->render('auth/forgot-password', [
-        'title'  => 'Recuperar senha',
-        'page'   => 'auth.forgot-password',
-        'errors' => [],
-        'old'    => ['email' => $email],
-        'sent'   => true,
-    ]);
-}
-```
-
-> `get_env_var()` existe em `src/Helpers/globals.php` no core. Se o projeto usa outra função, adapte. Nunca monte o link com host vindo do `Host` header.
+1. Valide o e-mail e busque o usuário.
+2. Se existir: gere um token de 32 bytes, salve apenas o SHA-256 com expiração de 1 hora e envie o link por e-mail.
+3. Monte o link a partir da URL base configurada no projeto — **nunca** use o header `Host`.
+4. Renderize a tela de recuperação com o estado "enviado", tanto para e-mail existente quanto inexistente.
 
 ### 6.6 `PasswordResetController::reset`
 
-```php
-public function reset(): void
-{
-    $token = trim((string) ($_POST['token'] ?? ''));
-    $password = (string) ($_POST['password'] ?? '');
-    $confirmation = (string) ($_POST['password_confirmation'] ?? '');
-
-    $tokens = new PasswordResetToken();
-    $record = $token !== '' ? $tokens->findValid(hash('sha256', $token)) : null;
-
-    if ($record === null) {
-        flash('error', 'Link inválido ou expirado. Solicite um novo.');
-        redirect('/recuperar-senha');
-        return;
-    }
-
-    $errors = [];
-    if (strlen($password) < 8) {
-        $errors['password'] = 'A senha deve ter pelo menos 8 caracteres.';
-    }
-    if ($password !== $confirmation) {
-        $errors['password_confirmation'] = 'As senhas não conferem.';
-    }
-
-    if ($errors !== []) {
-        $this->render('auth/reset-password', [
-            'title'  => 'Redefinir senha',
-            'page'   => 'auth.reset-password',
-            'token'  => $token,
-            'errors' => $errors,
-        ]);
-        return;
-    }
-
-    (new User())->updatePassword(
-        (int) $record['user_id'],
-        SecurityHelper::hashPassword($password)
-    );
-
-    $tokens->consume((int) $record['id']);
-    $tokens->deleteForUser((int) $record['user_id']);
-
-    flash('status', 'Senha redefinida. Faça login novamente.');
-    redirect('/login');
-}
-```
+1. Valide o token pelo hash SHA-256; se inválido/expirado, volte para a recuperação.
+2. Exija senha com pelo menos 8 caracteres e confirmação igual.
+3. Atualize o hash do usuário com `SecurityHelper::hashPassword()`.
+4. Consuma o token e remova os demais tokens do usuário.
+5. Redirecione para `/login` com mensagem de sucesso.
 
 ### 6.7 `RegisterController::store`
 
-```php
-public function store(): void
-{
-    $name = trim((string) sanitize_input($_POST['name'] ?? ''));
-    $email = trim((string) sanitize_input($_POST['email'] ?? ''));
-    $password = (string) ($_POST['password'] ?? '');
-    $confirmation = (string) ($_POST['password_confirmation'] ?? '');
+1. Valide nome (até 120 caracteres), e-mail, senha (mínimo 8) e confirmação.
+2. Verifique duplicidade de e-mail antes de inserir.
+3. Crie o usuário com `role` padrão definido pela regra do projeto.
+4. Redirecione para `/login` com mensagem de sucesso.
 
-    $errors = [];
-
-    if ($name === '' || mb_strlen($name) > 120) {
-        $errors['name'] = 'Informe um nome com até 120 caracteres.';
-    }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors['email'] = 'Informe um e-mail válido.';
-    }
-    if (strlen($password) < 8) {
-        $errors['password'] = 'A senha deve ter pelo menos 8 caracteres.';
-    }
-    if ($password !== $confirmation) {
-        $errors['password_confirmation'] = 'As senhas não conferem.';
-    }
-
-    $users = new User();
-    if ($errors === [] && $users->emailExists($email)) {
-        $errors['email'] = 'Este e-mail já está cadastrado.';
-    }
-
-    if ($errors !== []) {
-        $this->render('auth/register', [
-            'title'  => 'Criar conta',
-            'page'   => 'auth.register',
-            'errors' => $errors,
-            'old'    => ['name' => $name, 'email' => $email],
-        ]);
-        return;
-    }
-
-    $users->create([
-        'name'          => $name,
-        'email'         => $email,
-        'password_hash' => SecurityHelper::hashPassword($password),
-        'role'          => 'ro',
-    ]);
-
-    flash('status', 'Conta criada. Faça login para continuar.');
-    redirect('/login');
-}
-```
-
-> Ajuste o `role` padrão conforme a regra do projeto. Se o cadastro público não for permitido, remova as rotas `/criar-conta` e o link do login.
+> Se o cadastro público não for permitido, remova as rotas `/criar-conta` e o link do login.
 
 ---
 
@@ -688,16 +358,12 @@ public function store(): void
 | Avatar | `src/Views/partials/auth/avatar.php` + bloco `.avatar-*` no CSS + `initAvatar()` no JS |
 | Cenário | `src/Views/partials/auth/ambient-backdrop.php` + bloco `.auth-scene-*` |
 | Destino após login | `AuthController::login()` e `GuestMiddleware` (`/dashboard`) |
-| Expiração do reset | `PasswordResetController::send()` (`+1 hour`) |
+| Expiração do reset | `PasswordResetController::send()` (1 hora) |
 | Remover cadastro público | rotas `/criar-conta`, link no login, `RegisterController` |
 
 ### Desativar animações
 
-O CSS já respeita `prefers-reduced-motion`. Para desligar globalmente, remova o bloco de `@keyframes`/`animation` ou adicione ao CSS do projeto:
-
-```css
-[data-module="auth"] .auth-backdrop { display: none; }
-```
+O CSS já respeita `prefers-reduced-motion`. Para desligar globalmente, remova o bloco de `@keyframes`/`animation` ou oculte a cena com uma regra `[data-module="auth"] .auth-backdrop { display: none; }` no CSS do projeto.
 
 ---
 
@@ -792,9 +458,7 @@ O diretório `preview/` é um harness **temporário** para inspecionar as telas 
 php -S 127.0.0.1:8123 -t preview
 ```
 
-```text
-http://127.0.0.1:8123/
-```
+Abra `http://127.0.0.1:8123/`.
 
 Ele simula `e()`, `csrf_field()`, `session()`, `Controller::asset()` e os componentes CSS. **Não testa** autenticação real, banco ou e-mail.
 
@@ -802,6 +466,42 @@ Nunca copie `preview/` para produção. O front controller real é `public/index
 
 ---
 
-## Créditos e escopo
+## 13. Prints
 
-Este pacote foi extraído do protótipo `tela_de_login_com_avatar_interativo.html` e reorganizado para o padrão do core. A cena e o avatar são decorativos; a autenticação real é responsabilidade do projeto destino.
+Adicione os prints abaixo em `docs/prints/` (a pasta já existe). Substitua os arquivos mantendo os nomes para as imagens aparecerem automaticamente.
+
+### Login — tema claro
+
+![Login no tema claro](docs/prints/login-claro.png)
+
+### Login — tema escuro
+
+![Login no tema escuro](docs/prints/login-escuro.png)
+
+### Recuperação de senha
+
+![Recuperação de senha](docs/prints/recuperar-senha.png)
+
+### Recuperação enviada
+
+![Confirmação de envio](docs/prints/recuperacao-enviada.png)
+
+### Redefinição de senha
+
+![Redefinição de senha](docs/prints/redefinir-senha.png)
+
+### Criar conta
+
+![Criar conta](docs/prints/criar-conta.png)
+
+### Estado de erro
+
+![Estado de erro](docs/prints/erro.png)
+
+### Mobile
+
+![Layout mobile](docs/prints/mobile.png)
+
+---
+
+Feito por [WP Masters](https://wpmasters.com.br)

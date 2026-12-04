@@ -52,8 +52,10 @@ Se o projeto destino não tiver algum desses itens, **não copie os arquivos ain
 
 ```text
 moder-login/
-├── README.md                          ← este guia
-├── SKILL.md                           ← protocolo para o agente
+├── README.md
+├── .agents
+|    └── skills                       
+|        └── SKILL.md                  ← protocolo para o agente
 ├── public/
 │   └── index.php                      ← front controller (stub)
 ├── src/

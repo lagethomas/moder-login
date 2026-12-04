@@ -1,0 +1,177 @@
+/* ==========================================================================
+   resources/css/core/variables.css
+   Base mínima de tokens do core para o esqueleto de autenticação.
+   Substitua pelos tokens do projeto destino, se já existirem.
+   ========================================================================== */
+
+:root {
+  /* 60% — fundo */
+  --surface-bg: #EDF3F2;
+  --surface-hover: #E2EAE9;
+
+  /* 30% — estrutura e marca */
+  --brand-600: #0B5D7A;
+  --surface-card: #FFFFFF;
+  --border-subtle: #D1DFDD;
+  --border-strong: #6E8A87;
+
+  /* Texto */
+  --text-primary: #0F2A33;
+  --text-secondary: #3D5A63;
+  --text-muted: #56737E;
+
+  /* 10% — acento */
+  --accent: #FF8C42;
+  --accent-hover: #E8752B;
+  --accent-on: #0A0F14;
+  --accent-text: #A34E14;
+  --focus-ring: #A34E14;
+
+  /* Semânticos */
+  --success: #15803D;
+  --danger: #B91C1C;
+  --warning: #B45309;
+  --info: #0B5D7A;
+
+  /* Séries de gráfico */
+  --chart-1: #1857D6;
+  --chart-2: #3E5A3F;
+  --chart-3: #A34E14;
+  --chart-4: #7D4A78;
+  --chart-5: #56737E;
+  --chart-grid: var(--border-subtle);
+  --chart-axis: var(--text-muted);
+
+  /* Espaçamento (escala 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Tipografia */
+  --font-family-base: 'Inter', system-ui, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 30px;
+  --line-height-tight: 1.2;
+  --line-height-base: 1.5;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  /* Raios, sombras e movimento */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 6%);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 8%);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Cenário atmosférico (auth) */
+  --scene-day-from: #E2EFEF;
+  --scene-day-mid: #EDF3F2;
+  --scene-day-to: #E4EEEC;
+  --scene-night-from: #0D1117;
+  --scene-night-mid: #14161A;
+  --scene-night-to: #19202B;
+  --sun-core: #FFD180;
+  --sun-glow: rgb(255 179 71 / 24%);
+  --cloud-fill: rgb(255 255 255 / 72%);
+  --cloud-shadow: rgb(11 93 122 / 5%);
+  --bird-stroke: rgb(11 93 122 / 34%);
+  --moon-fill: #F5F3CE;
+  --moon-glow: rgb(245 243 206 / 22%);
+  --star-fill: #E6EBEC;
+  --star-glow: rgb(230 235 236 / 50%);
+  --firefly-fill: #FFCA6C;
+  --firefly-glow: rgb(255 202 108 / 55%);
+  --shooting-star: rgb(230 235 236 / 90%);
+
+  /* Avatar (auth) */
+  --avatar-stage: #E1ECEA;
+  --avatar-stage-star: rgb(255 255 255 / 55%);
+  --avatar-ring: rgb(11 93 122 / 12%);
+  --avatar-shirt: #0B5D7A;
+  --avatar-shirt-collar: #08455B;
+  --avatar-shirt-placket: #07384A;
+  --avatar-shirt-button: #D5E0DE;
+  --avatar-pajama: #263859;
+  --avatar-pajama-stripe: #3B527E;
+  --avatar-pajama-trim: #A7C0CD;
+  --avatar-pajama-button: #E6EBEC;
+  --avatar-cap: #263859;
+  --avatar-cap-band: #3B527E;
+  --avatar-cap-pompom: #E6EBEC;
+  --avatar-skin: #F9C9A7;
+  --avatar-skin-shadow: #E5AE88;
+  --avatar-hand-stroke: #DF9E74;
+  --avatar-nose: #D6946C;
+  --avatar-hair: #173440;
+  --avatar-hair-highlight: #244C5C;
+  --avatar-eye-white: #FFFFFF;
+  --avatar-iris: #0B5D7A;
+  --avatar-pupil: #10232B;
+  --avatar-glint: #FFFFFF;
+  --avatar-cheek: #FF8C42;
+  --avatar-mouth: #173440;
+  --avatar-brow: #173440;
+
+  /* Camadas (z-index) */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 1000;
+  --z-toast: 1100;
+}
+
+[data-theme="dark"] {
+  /* 60% — fundo */
+  --surface-bg: #0A0F14;
+  --surface-hover: #121A22;
+
+  /* Avatar no escuro */
+  --avatar-stage: #242A34;
+  --avatar-stage-star: rgb(255 255 255 / 45%);
+  --avatar-ring: rgb(72 169 197 / 16%);
+
+  /* 30% — estrutura e marca */
+  --brand-600: #7FB3B8;
+  --surface-card: #0F171F;
+  --border-subtle: #1E293B;
+  --border-strong: #54697A;
+
+  /* Texto */
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #8FA6B5;
+
+  /* 10% — acento */
+  --accent: #FF8C42;
+  --accent-hover: #FFA266;
+  --accent-on: #0A0F14;
+  --accent-text: #FFA266;
+  --focus-ring: #FFA266;
+
+  /* Semânticos */
+  --success: #4ADE80;
+  --danger: #F87171;
+  --warning: #FBBF24;
+  --info: #7FB3B8;
+
+  /* Séries de gráfico no escuro */
+  --chart-1: #60A5FA;
+  --chart-2: #86C08A;
+  --chart-3: #FFA266;
+  --chart-4: #D2A7C8;
+  --chart-5: #8FA6B5;
+}
